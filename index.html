@@ -115,14 +115,14 @@
              border: 1px solid #93c5fd;
              border-radius: 0.25rem;
              padding: 0.25rem 0.5rem;
-             width: 60px;
+             width: 48px;
         }
         .form-input-md {
              background-color: #e0f2fe;
              border: 1px solid #93c5fd;
              border-radius: 0.25rem;
              padding: 0.25rem 0.5rem;
-             width: 80px;
+             width: 120px;
         }
         .form-date {
             background-color: #e0f2fe;
@@ -470,8 +470,8 @@
                     <td rowspan="3" class="w-1/12 text-center font-bold">領<br>款<br>人<br>基<br>本<br>資<br>料</td>
                     <td class="w-3/12">
                         <label><input type="checkbox" checked class="form-checkbox">本國籍</label><br>
-                        <label><input type="checkbox" class="form-checkbox">外國籍在台 滿 183天</label><br>
-                        <label><input type="checkbox" class="form-checkbox">外國籍 在台 未滿 183天</label>
+                        <label><input type="checkbox" class="form-checkbox">外國籍在台滿183天</label><br>
+                        <label><input type="checkbox" class="form-checkbox">外國籍在台未滿183天</label>
                     </td>
                     <td colspan="2" class="w-8/12">
                         <table class="w-full" style="table-layout: fixed;">
@@ -493,7 +493,7 @@
                  <!-- Row 3: Mailing Address -->
                 <tr>
                      <td colspan="3">
-                         <span class="form-row-label">通訊地址：</span><input type="text" class="form-input" style="width: calc(100% - 160px); display: inline-block;">
+                         <span class="form-row-label">通訊地址：</span><input type="text" class="form-input" style="width: calc(100% - 180px); display: inline-block;">
                          <label class="ml-4" style="display: inline-block;"><input type="checkbox" checked class="form-checkbox align-middle">同上</label>
                     </td>
                 </tr>
@@ -518,13 +518,13 @@
                     <td colspan="3" style="padding: 0;">
                         <table class="w-full" style="table-layout: fixed;">
                             <tr class="no-border">
-                                <td class="no-border" style="width: 50%; padding: 0.5rem; vertical-align: top;">
-                                    支領金額：新台幣 <input type="text" name="amount" class="form-input-md w-3/5 inline-block"> 元<br>
-                                    代扣所得稅（ %）：新台幣 <input type="text" name="income_tax" class="form-input-md w-3/5 inline-block"> 元<br>
-                                    二代健保（2.11%）：新台幣 <input type="text" name="health_insurance_tax" class="form-input-md w-3/5 inline-block"> 元<br>
-                                    支領淨額：新台幣 <input type="text" name="amount_total" class="form-input-md w-3/5 inline-block"> 元
+                                <td class="no-border" style="width: 55%; padding: 0.5rem; vertical-align: top;">
+                                    支領金額：新台幣 <input type="text" name="amount" class="form-input-sm w-2/5 inline-block"> 元<br>
+                                    代扣所得稅（ %）：新台幣 <input type="text" name="income_tax" class="form-input-sm w-2/5 inline-block"> 元<br>
+                                    二代健保（2.11%）：新台幣 <input type="text" name="health_insurance_tax" class="form-input-sm w-2/5 inline-block"> 元<br>
+                                    支領淨額：新台幣 <input type="text" name="amount_total" class="form-input-sm w-2/5 inline-block"> 元
                                 </td>
-                                <td class="no-border" style="width: 50%; padding: 0.5rem; vertical-align: top; font-size: 0.875rem;">
+                                <td class="no-border" style="width: 45%; padding: 0.5rem; vertical-align: top; font-size: 0.875rem;">
                                     本國籍應扣繳稅額 ≤ 2,000者不預先扣繳。<br>
                                     非固定薪資：5% (起扣點40,001)<br>
                                     執行業務報酬(9A)：10% (起扣點20,001)<br>
@@ -546,7 +546,7 @@
                         </div>
                         <table class="w-full">
                             <tr class="no-border">
-                                <td class="no-border p-1">銀行：<input type="text" name="bank_name" class="form-input-sm w-20 inline-block"> 銀行 <input type="text" name="bank_branch" class="form-input w-20 inline-block"> 分行</td>
+                                <td class="no-border p-1">銀行：<input type="text" name="bank_name" class="form-input w-20 inline-block"> 銀行 <input type="text" name="bank_branch" class="form-input w-20 inline-block"> 分行</td>
                                 <td class="no-border p-1">帳號：<input type="text" name="bank_account_number" class="form-input-md"></td>
                                 <td class="no-border p-1">戶名：<input type="text" name="bank_account_name" class="form-input-md"></td>
                             </tr>
@@ -556,7 +556,7 @@
                 <!-- Row 9: Receipt Confirmation -->
                 <tr>
                     <td colspan="4" class="p-4">
-                        茲收到支付本人之報酬，共計 新台幣
+                        茲收到支付本人之報酬，共計新台幣
                         <input type="text" name="amount_hundred_thousand" class="form-input-sm"> 拾
                         <input type="text" name="amount_ten_thousand" class="form-input-sm"> 萬
                         <input type="text" name="amount_thousand" class="form-input-sm"> 仟
