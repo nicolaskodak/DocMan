@@ -623,6 +623,10 @@
                 <button id="downloadLaborPdfBtn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg shadow-md transition-transform transform hover:scale-105">
                     下載為 PDF
                 </button>
+                <button type="button" class="copyShareUrlBtn ml-3 bg-gray-700 hover:bg-gray-800 text-white font-bold py-3 px-6 rounded-lg shadow-md transition-transform transform hover:scale-105">
+                    複製帶入網址
+                </button>
+                <div class="share-url-status mt-2 text-sm text-gray-600" aria-live="polite"></div>
             </div>
         </div>
     </div>
@@ -866,6 +870,10 @@
                 <button id="downloadNdaPdfBtn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg shadow-md transition-transform transform hover:scale-105">
                     下載為 PDF
                 </button>
+                <button type="button" class="copyShareUrlBtn ml-3 bg-gray-700 hover:bg-gray-800 text-white font-bold py-3 px-6 rounded-lg shadow-md transition-transform transform hover:scale-105">
+                    複製帶入網址
+                </button>
+                <div class="share-url-status mt-2 text-sm text-gray-600" aria-live="polite"></div>
             </div>
         </div>
     </div>
@@ -901,6 +909,95 @@
             document.getElementById('nda-tab').classList.add('active');
             document.querySelectorAll('.tab-button')[1].classList.add('active');
         }
+    }
+
+    // --- Shareable URL Logic ---
+    function getShareableFields() {
+        return Array.from(document.querySelectorAll('input, select, textarea'))
+            .filter((field) => field.type !== 'file' && (field.id || field.name));
+    }
+
+    function getFieldKey(field) {
+        return field.id || field.name;
+    }
+
+    function getFieldParamValue(params, field) {
+        if (field.id && params.has(field.id)) {
+            return params.get(field.id);
+        }
+
+        if (field.name && params.has(field.name)) {
+            return params.get(field.name);
+        }
+
+        return null;
+    }
+
+    function getActiveTabName() {
+        return document.getElementById('nda-tab').classList.contains('active') ? 'nda' : 'labor';
+    }
+
+    function applyUrlParamsToForm() {
+        const params = new URLSearchParams(window.location.search);
+
+        if (params.get('tab') === 'nda' || params.get('tab') === 'labor') {
+            switchTab(params.get('tab'));
+        }
+
+        getShareableFields().forEach((field) => {
+            const value = getFieldParamValue(params, field);
+            if (value === null) return;
+
+            if (field.type === 'checkbox') {
+                field.checked = value === '1' || value === 'true';
+            } else if (field.type === 'radio') {
+                field.checked = field.value === value;
+            } else {
+                field.value = value;
+            }
+        });
+    }
+
+    function buildShareableUrl() {
+        const url = new URL(window.location.href);
+        url.search = '';
+        url.hash = '';
+        url.searchParams.set('tab', getActiveTabName());
+
+        getShareableFields().forEach((field) => {
+            const key = getFieldKey(field);
+
+            if (field.type === 'checkbox') {
+                if (field.checked !== field.defaultChecked) {
+                    url.searchParams.set(key, field.checked ? '1' : '0');
+                }
+            } else if (field.type === 'radio') {
+                if (field.checked) {
+                    url.searchParams.set(key, field.value);
+                }
+            } else if (field.value) {
+                url.searchParams.set(key, field.value);
+            }
+        });
+
+        return url.toString();
+    }
+
+    async function copyShareableUrl(button) {
+        const shareUrl = buildShareableUrl();
+        const status = button.parentElement.querySelector('.share-url-status');
+
+        try {
+            await navigator.clipboard.writeText(shareUrl);
+            status.textContent = '已複製，可直接分享此網址。';
+        } catch (error) {
+            window.prompt('請複製以下網址：', shareUrl);
+            status.textContent = '瀏覽器未允許自動複製，已開啟手動複製視窗。';
+        }
+
+        window.setTimeout(() => {
+            status.textContent = '';
+        }, 3000);
     }
 
     // --- Simple Image Upload Handler ---
@@ -1011,6 +1108,12 @@
         
         document.getElementById('labor_date').value = todayStr;
         document.getElementById('nda_sign_date').value = todayStr;
+
+        applyUrlParamsToForm();
+
+        document.querySelectorAll('.copyShareUrlBtn').forEach((button) => {
+            button.addEventListener('click', () => copyShareableUrl(button));
+        });
     });
 
     // --- PDF Download Logic for Labor Form ---
