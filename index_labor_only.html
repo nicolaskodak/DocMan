@@ -33,6 +33,10 @@
              padding: 0.25rem 0.5rem;
              width: 60px;
         }
+        select.form-input-sm {
+             padding-left: 0.35rem;
+             padding-right: 0.25rem;
+        }
         .form-input-md {
              background-color: #e0f2fe;
              border: 1px solid #93c5fd;
@@ -327,12 +331,84 @@
         <tr>
             <td colspan="4" class="p-4">
                 茲收到支付本人之報酬，共計 新台幣
-                <input type="text" name="amount_hundred_thousand" class="form-input-sm"> 拾
-                <input type="text" name="amount_ten_thousand" class="form-input-sm"> 萬
-                <input type="text" name="amount_thousand" class="form-input-sm"> 仟
-                <input type="text" name="amount_hundred" class="form-input-sm"> 佰
-                <input type="text" name="amount_ten" class="form-input-sm"> 拾
-                <input type="text" name="amount_digit" class="form-input-sm"> 元 整。
+                <select name="amount_hundred_thousand" class="form-input-sm" aria-label="拾萬位金額">
+                    <option value=""></option>
+                    <option value="零">零</option>
+                    <option value="壹">壹</option>
+                    <option value="貳">貳</option>
+                    <option value="參">參</option>
+                    <option value="肆">肆</option>
+                    <option value="伍">伍</option>
+                    <option value="陸">陸</option>
+                    <option value="柒">柒</option>
+                    <option value="捌">捌</option>
+                    <option value="玖">玖</option>
+                </select> 拾
+                <select name="amount_ten_thousand" class="form-input-sm" aria-label="萬位金額">
+                    <option value=""></option>
+                    <option value="零">零</option>
+                    <option value="壹">壹</option>
+                    <option value="貳">貳</option>
+                    <option value="參">參</option>
+                    <option value="肆">肆</option>
+                    <option value="伍">伍</option>
+                    <option value="陸">陸</option>
+                    <option value="柒">柒</option>
+                    <option value="捌">捌</option>
+                    <option value="玖">玖</option>
+                </select> 萬
+                <select name="amount_thousand" class="form-input-sm" aria-label="仟位金額">
+                    <option value=""></option>
+                    <option value="零">零</option>
+                    <option value="壹">壹</option>
+                    <option value="貳">貳</option>
+                    <option value="參">參</option>
+                    <option value="肆">肆</option>
+                    <option value="伍">伍</option>
+                    <option value="陸">陸</option>
+                    <option value="柒">柒</option>
+                    <option value="捌">捌</option>
+                    <option value="玖">玖</option>
+                </select> 仟
+                <select name="amount_hundred" class="form-input-sm" aria-label="佰位金額">
+                    <option value=""></option>
+                    <option value="零">零</option>
+                    <option value="壹">壹</option>
+                    <option value="貳">貳</option>
+                    <option value="參">參</option>
+                    <option value="肆">肆</option>
+                    <option value="伍">伍</option>
+                    <option value="陸">陸</option>
+                    <option value="柒">柒</option>
+                    <option value="捌">捌</option>
+                    <option value="玖">玖</option>
+                </select> 佰
+                <select name="amount_ten" class="form-input-sm" aria-label="拾位金額">
+                    <option value=""></option>
+                    <option value="零">零</option>
+                    <option value="壹">壹</option>
+                    <option value="貳">貳</option>
+                    <option value="參">參</option>
+                    <option value="肆">肆</option>
+                    <option value="伍">伍</option>
+                    <option value="陸">陸</option>
+                    <option value="柒">柒</option>
+                    <option value="捌">捌</option>
+                    <option value="玖">玖</option>
+                </select> 拾
+                <select name="amount_digit" class="form-input-sm" aria-label="個位金額">
+                    <option value=""></option>
+                    <option value="零">零</option>
+                    <option value="壹">壹</option>
+                    <option value="貳">貳</option>
+                    <option value="參">參</option>
+                    <option value="肆">肆</option>
+                    <option value="伍">伍</option>
+                    <option value="陸">陸</option>
+                    <option value="柒">柒</option>
+                    <option value="捌">捌</option>
+                    <option value="玖">玖</option>
+                </select> 元 整。
             </td>
         </tr>
         <!-- Row 10: Signature -->
@@ -555,4 +631,3 @@
 
 </body>
 </html>
-
