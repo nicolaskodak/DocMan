@@ -93,12 +93,17 @@ test('document IDs are unique and inline JavaScript parses', () => {
     for (const match of html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)) new vm.Script(match[1]);
 });
 
-test('three tabs switch independently and each NDA exports its own form and filename', async () => {
+test('three tabs switch independently and each form exports its own form and filename', async () => {
     const nodes = new Map();
     function node(id) {
         if (!nodes.has(id)) {
             const classes = new Set();
-            nodes.set(id, { id, style: {}, listeners: {},
+            const attributes = new Map();
+            nodes.set(id, { id, style: {}, listeners: {}, disabled: false,
+                innerText: '', scrollWidth: 700, scrollHeight: 3000,
+                getAttribute: (name) => attributes.has(name) ? attributes.get(name) : null,
+                setAttribute: (name, value) => attributes.set(name, value),
+                removeAttribute: (name) => attributes.delete(name),
                 classList: {
                     add: (name) => classes.add(name), remove: (name) => classes.delete(name),
                     contains: (name) => classes.has(name),
@@ -112,8 +117,10 @@ test('three tabs switch independently and each NDA exports its own form and file
     }
     const buttons = ['labor-button', 'nda-button', 'company-nda-button'].map(node);
     const exports = [];
-    const context = vm.createContext({ URL, URLSearchParams, Promise,
-        window: { addEventListener() {} },
+    const scrolls = [];
+    const context = vm.createContext({ URL, URLSearchParams, Promise, console,
+        window: { addEventListener() {}, scrollX: 0, scrollY: 640,
+            scrollTo: (x, y) => scrolls.push([x, y]) },
         document: { body: node('body'), getElementById: node, querySelectorAll: () => buttons },
         html2pdf: () => {
             const result = {};
@@ -131,14 +138,25 @@ test('three tabs switch independently and each NDA exports its own form and file
         }
     }
     for (const [button, form, section, filename] of [
+        ['downloadLaborPdfBtn', 'labor-form', 'labor-download-section', '宇鯨智能_勞務報酬單.pdf'],
         ['downloadNdaPdfBtn', 'nda-form', 'nda-download-section', '宇鯨智能_自然人NDA.pdf'],
         ['downloadCompanyNdaPdfBtn', 'company-nda-form', 'company-nda-download-section', '宇鯨智能_公司NDA.pdf']
     ]) {
-        node(button).listeners.click();
-        await new Promise(setImmediate);
+        scrolls.length = 0;
+        await node(button).listeners.click();
+        const { options } = exports.at(-1);
         assert.equal(exports.at(-1).form, form);
-        assert.equal(exports.at(-1).options.filename, filename);
+        assert.equal(options.filename, filename);
+        // Capture must ignore the page scroll position, and the page scroll is restored afterwards
+        assert.equal(options.html2canvas.scrollX, 0);
+        assert.equal(options.html2canvas.scrollY, 0);
+        assert.deepEqual(scrolls, [[0, 0], [0, 640]]);
+        // Canvas stays under the iOS Safari size limit
+        assert.ok(options.html2canvas.scale <= 2);
+        assert.ok(700 * 3000 * options.html2canvas.scale ** 2 <= 16000000);
         assert.equal(node(section).style.display, 'block');
+        assert.equal(node(form).getAttribute('style'), null);
+        assert.equal(node(button).disabled, false);
         assert.equal(node('body').classList.contains('pdf-export'), false);
     }
 });

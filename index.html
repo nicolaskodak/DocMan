@@ -6,9 +6,18 @@
     <title>宇鯨智能股份有限公司 文件管理系統</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
+        html {
+            /* Prevent iOS / Android from inflating text sizes, which changes line breaks */
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
+        }
         body {
-            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            /* One web font on every platform so line breaks and page breaks match in the PDF */
+            font-family: 'Noto Sans TC', sans-serif;
             background-color: #f3f4f6;
         }
         .tabs-container {
@@ -281,6 +290,10 @@
         }
         .pdf-export .image-upload-box {
             height: 140px !important;
+        }
+        /* The PDF must not follow the phone's viewport breakpoints */
+        .pdf-export .pdf-grid-2 {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
         }
         .pdf-export .upload-text {
             display: none !important;
@@ -669,7 +682,7 @@
             <!-- ID Copy Section -->
             <div class="mt-4">
                 <h2 class="text-center font-bold text-lg mb-2">身分證（居留證/護照）影本黏貼處</h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 pdf-grid-2 gap-4">
                     <div>
                         <div class="text-center font-bold mb-1">正 面</div>
                         <div class="image-upload-box" onclick="document.getElementById('labor_id_card_front').click()">
@@ -1473,133 +1486,136 @@
         });
     });
 
-    // --- PDF Download Logic for Labor Form ---
-    document.getElementById('downloadLaborPdfBtn').addEventListener('click', function () {
-        const formContainer = document.getElementById('labor-form');
-        const downloadSection = document.getElementById('labor-download-section');
-        const body = document.body;
-        
-        // Check if images are loaded
-        const images = formContainer.querySelectorAll('.image-preview');
-        const imagePromises = Array.from(images).map(img => {
-            if (img.src && img.src !== '' && !img.complete) {
-                return new Promise((resolve) => {
-                    img.onload = resolve;
-                    img.onerror = resolve;
-                });
-            }
-            return Promise.resolve();
-        });
-        
-        // Wait for all images to load before generating PDF
-        Promise.all(imagePromises).then(() => {
-            downloadSection.style.display = 'none';
-            
-            // Backup original styles
-            const originalMaxWidth = formContainer.style.maxWidth;
-            
-            // Set for PDF generation
-            formContainer.style.maxWidth = 'none';
-            body.classList.add('pdf-export');
+    // --- PDF Export ---
+    // iOS Safari refuses canvases larger than ~16.7M pixels and returns a blank image.
+    const PDF_MAX_CANVAS_AREA = 16000000;
+    const PDF_MAX_SCALE = 2;
+    // Width used to estimate canvas size; at least as wide as an A4 page at 96dpi.
+    const PDF_MIN_ESTIMATE_WIDTH = 800;
+    const PDF_FONT_FAMILY = '"Noto Sans TC"';
+    const PDF_FONT_WEIGHTS = [400, 600, 700];
 
-            const opt = {
-              margin:       [0.07, 0.1, 0.15, 0.1],
-              filename:     '宇鯨智能_勞務報酬單.pdf',
-              image:        { type: 'jpeg', quality: 0.98 },
-              html2canvas:  { 
-                  scale: 2, 
-                  useCORS: true, 
-                  allowTaint: true,
-                  logging: false,
-                  imageTimeout: 0
-              },
-              jsPDF:        { unit: 'in', format: 'a4', orientation: 'portrait' },
-              pagebreak:    { mode: ['css', 'avoid-all'] }
-            };
+    const PDF_EXPORT_CONFIGS = [
+        {
+            button: 'downloadLaborPdfBtn',
+            form: 'labor-form',
+            section: 'labor-download-section',
+            filename: '宇鯨智能_勞務報酬單.pdf',
+            formStyle: { maxWidth: 'none' },
+            margin: [0.07, 0.1, 0.15, 0.1],
+            unit: 'in',
+            imageQuality: 0.98,
+            pagebreak: { mode: ['css', 'avoid-all'] }
+        },
+        {
+            button: 'downloadNdaPdfBtn',
+            form: 'nda-form',
+            section: 'nda-download-section',
+            filename: '宇鯨智能_自然人NDA.pdf',
+            formStyle: { maxWidth: '100%', width: '100%', padding: '30px', margin: '0', boxSizing: 'border-box' },
+            margin: [18, 18, 18, 18],
+            unit: 'mm',
+            imageQuality: 0.95,
+            pagebreak: { mode: ['css', 'legacy'], avoid: ['.nda-article-title', '.nda-signature-box'] }
+        },
+        {
+            button: 'downloadCompanyNdaPdfBtn',
+            form: 'company-nda-form',
+            section: 'company-nda-download-section',
+            filename: '宇鯨智能_公司NDA.pdf',
+            formStyle: { maxWidth: '100%', width: '100%', padding: '30px', margin: '0', boxSizing: 'border-box' },
+            margin: [18, 18, 18, 18],
+            unit: 'mm',
+            imageQuality: 0.95,
+            pagebreak: { mode: ['css', 'legacy'], avoid: ['.nda-article-title', '.nda-signature-box'] }
+        }
+    ];
 
-            html2pdf().set(opt).from(formContainer).save().then(() => {
-                downloadSection.style.display = 'block';
-                formContainer.style.maxWidth = originalMaxWidth || '768px';
-                body.classList.remove('pdf-export');
-            });
-        });
-    });
+    function waitForImages(container) {
+        const pending = Array.from(container.querySelectorAll('.image-preview'))
+            .filter(img => img.src && !img.complete)
+            .map(img => new Promise(resolve => {
+                img.onload = resolve;
+                img.onerror = resolve;
+            }));
+        return Promise.all(pending);
+    }
 
-    // --- PDF Download Logic for NDA Form ---
-    [
-        { button: 'downloadNdaPdfBtn', form: 'nda-form', section: 'nda-download-section', filename: '宇鯨智能_自然人NDA.pdf' },
-        { button: 'downloadCompanyNdaPdfBtn', form: 'company-nda-form', section: 'company-nda-download-section', filename: '宇鯨智能_公司NDA.pdf' }
-    ].forEach((config) => {
-    document.getElementById(config.button).addEventListener('click', function () {
+    // Load the web font glyphs the form actually uses, so every device renders the same text metrics.
+    async function waitForFonts(container) {
+        if (!document.fonts) return;
+        const text = container.innerText;
+        try {
+            await Promise.all(PDF_FONT_WEIGHTS.map(w => document.fonts.load(`${w} 16px ${PDF_FONT_FAMILY}`, text)));
+            await document.fonts.ready;
+        } catch (error) {
+            console.warn('網頁字型載入失敗，PDF 將使用系統字型', error);
+        }
+    }
+
+    function pickCanvasScale(container) {
+        const width = Math.max(container.scrollWidth, PDF_MIN_ESTIMATE_WIDTH);
+        const area = width * container.scrollHeight;
+        return Math.min(PDF_MAX_SCALE, Math.sqrt(PDF_MAX_CANVAS_AREA / area));
+    }
+
+    function buildPdfOptions(config, scale) {
+        return {
+            margin: config.margin,
+            filename: config.filename,
+            image: { type: 'jpeg', quality: config.imageQuality },
+            html2canvas: {
+                scale,
+                useCORS: true,
+                allowTaint: true,
+                logging: false,
+                imageTimeout: 0,
+                // html2canvas offsets the capture by the current scroll position; phones are usually scrolled down
+                scrollX: 0,
+                scrollY: 0
+            },
+            jsPDF: { unit: config.unit, format: 'a4', orientation: 'portrait' },
+            pagebreak: config.pagebreak
+        };
+    }
+
+    async function exportFormToPdf(config) {
+        const button = document.getElementById(config.button);
         const formContainer = document.getElementById(config.form);
         const downloadSection = document.getElementById(config.section);
-        const body = document.body;
-        
-        // Check if images are loaded
-        const images = formContainer.querySelectorAll('.image-preview');
-        const imagePromises = Array.from(images).map(img => {
-            if (img.src && img.src !== '' && !img.complete) {
-                return new Promise((resolve) => {
-                    img.onload = resolve;
-                    img.onerror = resolve;
-                });
-            }
-            return Promise.resolve();
-        });
-        
-        // Wait for all images to load before generating PDF
-        Promise.all(imagePromises).then(() => {
+        const originalStyle = formContainer.getAttribute('style');
+        const originalScroll = { x: window.scrollX, y: window.scrollY };
+
+        button.disabled = true;
+        try {
+            await waitForImages(formContainer);
+            await waitForFonts(formContainer);
+
             downloadSection.style.display = 'none';
-            
-            // Backup original styles
-            const originalMaxWidth = formContainer.style.maxWidth;
-            const originalWidth = formContainer.style.width;
-            const originalPadding = formContainer.style.padding;
-            
-            // Set container width for PDF generation
-            formContainer.style.maxWidth = '100%';
-            formContainer.style.width = '100%';
-            formContainer.style.padding = '30px';
-            formContainer.style.margin = '0';
-            formContainer.style.boxSizing = 'border-box';
-            
-            body.classList.add('pdf-export');
+            Object.assign(formContainer.style, config.formStyle);
+            document.body.classList.add('pdf-export');
+            window.scrollTo(0, 0);
 
-            const opt = {
-              margin:       [18, 18, 18, 18],
-              filename:     config.filename,
-              image:        { type: 'jpeg', quality: 0.95 },
-              html2canvas:  { 
-                  scale: 2,
-                  useCORS: true, 
-                  allowTaint: true,
-                  logging: false,
-                  imageTimeout: 0,
-                  scrollY: 0,
-                  scrollX: 0
-              },
-              jsPDF:        { 
-                  unit: 'mm', 
-                  format: 'a4', 
-                  orientation: 'portrait'
-              },
-              pagebreak:    { 
-                  mode: ['css', 'legacy'],
-                  avoid: ['.nda-article-title', '.nda-signature-box']
-              }
-            };
+            const scale = pickCanvasScale(formContainer);
+            await html2pdf().set(buildPdfOptions(config, scale)).from(formContainer).save();
+        } catch (error) {
+            console.error('PDF 產生失敗', error);
+            alert('PDF 產生失敗，請重新整理頁面後再試一次。');
+        } finally {
+            document.body.classList.remove('pdf-export');
+            if (originalStyle === null) {
+                formContainer.removeAttribute('style');
+            } else {
+                formContainer.setAttribute('style', originalStyle);
+            }
+            downloadSection.style.display = 'block';
+            window.scrollTo(originalScroll.x, originalScroll.y);
+            button.disabled = false;
+        }
+    }
 
-            html2pdf().set(opt).from(formContainer).save().then(() => {
-                downloadSection.style.display = 'block';
-                formContainer.style.maxWidth = originalMaxWidth;
-                formContainer.style.width = originalWidth;
-                formContainer.style.padding = originalPadding;
-                formContainer.style.margin = '0 auto';
-                formContainer.style.boxSizing = '';
-                body.classList.remove('pdf-export');
-            });
-        });
-    });
+    PDF_EXPORT_CONFIGS.forEach((config) => {
+        document.getElementById(config.button).addEventListener('click', () => exportFormToPdf(config));
     });
 </script>
 
